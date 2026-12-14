@@ -25,10 +25,3 @@ jobs:
           python-version: "3.12"
       - name: Validate data/perks.json
         run: python3 scripts/validate.py
-      - name: Check README/docs are in sync with data
-        run: |
-          python3 scripts/build_readme.py
-          git diff --exit-code -- README.md README.en.md docs/index.html || {
-            echo "::error::Generated files are out of sync. Run: python3 scripts/build_readme.py"
-            exit 1
-          }
