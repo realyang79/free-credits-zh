@@ -1,0 +1,85 @@
+name: 新增/纠正一条免费额度
+description: 提交一条新的免费额度，或纠正现有条目（必须附官方来源）
+title: "[perk] "
+labels: ["perk"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        只收官方正规免费层、学生优惠、OSS 维护者计划。
+        不收假身份、验证代过、买号等灰产；金额/期限/资格必须能在官方页面核到。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 类型
+      options:
+        - 新增条目
+        - 纠正现有条目
+        - 条目已失效/下线
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: 名称
+      placeholder: "如：Example Cloud Free Tier"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 分类
+      options: [ai-coding, api, cloud, domain, design, devtools, other]
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: 对象
+      options: [student, oss, indie, all]
+    validations:
+      required: true
+  - type: textarea
+    id: benefit
+    attributes:
+      label: 免费额度（金额/限额/期限，照官方页写）
+    validations:
+      required: true
+  - type: input
+    id: official_url
+    attributes:
+      label: 官方链接（领取/定价页）
+      placeholder: "https://…"
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: 核实来源链接（写明额度与资格的官方页面）
+      placeholder: "https://…"
+    validations:
+      required: true
+  - type: dropdown
+    id: card_required
+    attributes:
+      label: 是否需绑卡
+      options: ["免绑卡", "需绑卡", "官方未说明（unknown）"]
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: 验证方式 / 资格要求
+    validations:
+      required: true
+  - type: dropdown
+    id: china_access
+    attributes:
+      label: 国内访问（没实测就选 unknown，不要猜）
+      options: ["unknown（未实测）", "direct（已实测直连）", "proxy（已实测需代理）"]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 备注（坑、截止日期、你的实测环境等）

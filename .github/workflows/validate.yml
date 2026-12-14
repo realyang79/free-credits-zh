@@ -1,0 +1,34 @@
+name: Validate perks data
+
+on:
+  push:
+    paths:
+      - "data/**"
+      - "scripts/**"
+      - ".github/workflows/validate.yml"
+  pull_request:
+    paths:
+      - "data/**"
+      - "scripts/**"
+      - ".github/workflows/validate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate data/perks.json
+        run: python3 scripts/validate.py
+      - name: Check README/docs are in sync with data
+        run: |
+          python3 scripts/build_readme.py
+          git diff --exit-code -- README.md README.en.md docs/index.html || {
+            echo "::error::Generated files are out of sync. Run: python3 scripts/build_readme.py"
+            exit 1
+          }

@@ -1,0 +1,44 @@
+name: Weekly link check
+
+on:
+  schedule:
+    # Every Monday 02:00 UTC
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check official URLs
+        id: check
+        run: |
+          set +e
+          python3 scripts/check_links.py | tee link-report.txt
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: Open issue for dead links
+        if: steps.check.outputs.exit_code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "每周链接检查发现失效的官方链接，请核实后更新 \`data/perks.json\`（改完跑 \`python3 scripts/build_readme.py\`）。"
+            echo
+            echo '```'
+            cat link-report.txt
+            echo '```'
+          } > issue-body.md
+          gh issue create \
+            --title "链接检查：发现失效的官方链接（$(date -u +%F)）" \
+            --body-file issue-body.md
+      - name: Fail the run if links are dead
+        if: steps.check.outputs.exit_code != '0'
+        run: exit 1
